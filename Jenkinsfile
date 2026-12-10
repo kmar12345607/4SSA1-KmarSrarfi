@@ -6,6 +6,12 @@ pipeline {
         maven 'M2_HOME'
     }
 
+    environment {
+        // Identifiants Docker Hub enregistrés dans Jenkins
+        // -> DOCKERHUB_USR (nom d'utilisateur) et DOCKERHUB_PSW (token)
+        DOCKERHUB = credentials('dockerhub-credentials')
+    }
+
     stages {
 
         stage('Recuperation du code') {
@@ -52,15 +58,40 @@ pipeline {
                 }
             }
         }
+
+        stage('Build images Docker') {
+            steps {
+                sh 'docker build -t $DOCKERHUB_USR/gestion-projets-backend:latest -t $DOCKERHUB_USR/gestion-projets-backend:$BUILD_NUMBER backend'
+                sh 'docker build -t $DOCKERHUB_USR/gestion-projets-frontend:latest -t $DOCKERHUB_USR/gestion-projets-frontend:$BUILD_NUMBER frontend'
+            }
+        }
+
+        stage('Push Docker Hub') {
+            steps {
+                sh 'echo $DOCKERHUB_PSW | docker login -u $DOCKERHUB_USR --password-stdin'
+                sh 'docker push $DOCKERHUB_USR/gestion-projets-backend:latest'
+                sh 'docker push $DOCKERHUB_USR/gestion-projets-backend:$BUILD_NUMBER'
+                sh 'docker push $DOCKERHUB_USR/gestion-projets-frontend:latest'
+                sh 'docker push $DOCKERHUB_USR/gestion-projets-frontend:$BUILD_NUMBER'
+            }
+        }
+
+        stage('Docker Compose') {
+            steps {
+                sh 'docker compose down || true'
+                sh 'docker compose up -d'
+                sh 'docker compose ps'
+            }
+        }
     }
 
     post {
         success {
             archiveArtifacts artifacts: 'backend/target/*.jar', fingerprint: true
-            echo 'Pipeline CI termine avec succes'
+            echo 'Pipeline termine : application disponible sur http://192.168.33.10:4200'
         }
-        failure {
-            echo 'Le pipeline a echoue'
+        always {
+            sh 'docker logout || true'
         }
     }
 }
