@@ -15,7 +15,7 @@ services:
       retries: 10
 
   backend:
-    image: ${DOCKERHUB_USR}/gestion-projets-backend:latest
+    image: ${DOCKERHUB_USR}/srarfikmar-4ssa1-gestionprojets-backend:latest
     build: ./backend
     container_name: gestion-backend
     environment:
@@ -30,7 +30,7 @@ services:
     restart: on-failure
 
   frontend:
-    image: ${DOCKERHUB_USR}/gestion-projets-frontend:latest
+    image: ${DOCKERHUB_USR}/srarfikmar-4ssa1-gestionprojets-frontend:latest
     build: ./frontend
     container_name: gestion-frontend
     ports:

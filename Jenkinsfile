@@ -18,7 +18,7 @@ pipeline {
             steps {
                 git branch: 'main',
                     credentialsId: 'github-credentials',
-                    url: 'https://github.com/kmar12345607/DevOps-AppGestionDesProjets.git'
+                    url: 'https://github.com/kmar12345607/4SSA1-KmarSrarfi.git'
             }
         }
 
@@ -61,18 +61,18 @@ pipeline {
 
         stage('Build images Docker') {
             steps {
-                sh 'docker build -t $DOCKERHUB_USR/gestion-projets-backend:latest -t $DOCKERHUB_USR/gestion-projets-backend:$BUILD_NUMBER backend'
-                sh 'docker build -t $DOCKERHUB_USR/gestion-projets-frontend:latest -t $DOCKERHUB_USR/gestion-projets-frontend:$BUILD_NUMBER frontend'
+                sh 'docker build -t $DOCKERHUB_USR/srarfikmar-4ssa1-gestionprojets-backend:latest -t $DOCKERHUB_USR/srarfikmar-4ssa1-gestionprojets-backend:$BUILD_NUMBER backend'
+                sh 'docker build -t $DOCKERHUB_USR/srarfikmar-4ssa1-gestionprojets-frontend:latest -t $DOCKERHUB_USR/srarfikmar-4ssa1-gestionprojets-frontend:$BUILD_NUMBER frontend'
             }
         }
 
         stage('Push Docker Hub') {
             steps {
                 sh 'echo $DOCKERHUB_PSW | docker login -u $DOCKERHUB_USR --password-stdin'
-                sh 'docker push $DOCKERHUB_USR/gestion-projets-backend:latest'
-                sh 'docker push $DOCKERHUB_USR/gestion-projets-backend:$BUILD_NUMBER'
-                sh 'docker push $DOCKERHUB_USR/gestion-projets-frontend:latest'
-                sh 'docker push $DOCKERHUB_USR/gestion-projets-frontend:$BUILD_NUMBER'
+                sh 'docker push $DOCKERHUB_USR/srarfikmar-4ssa1-gestionprojets-backend:latest'
+                sh 'docker push $DOCKERHUB_USR/srarfikmar-4ssa1-gestionprojets-backend:$BUILD_NUMBER'
+                sh 'docker push $DOCKERHUB_USR/srarfikmar-4ssa1-gestionprojets-frontend:latest'
+                sh 'docker push $DOCKERHUB_USR/srarfikmar-4ssa1-gestionprojets-frontend:$BUILD_NUMBER'
             }
         }
 
