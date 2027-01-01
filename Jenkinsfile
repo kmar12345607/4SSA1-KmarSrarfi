@@ -47,6 +47,8 @@ pipeline {
             post {
                 always {
                     junit allowEmptyResults: true, testResults: 'backend/target/surefire-reports/*.xml'
+                    // Affiche la couverture JaCoCo dans Jenkins (plugin Coverage)
+                    recordCoverage(tools: [[parser: 'JACOCO', pattern: 'backend/target/site/jacoco/jacoco.xml']])
                 }
             }
         }
@@ -111,6 +113,29 @@ pipeline {
                 sh 'kubectl -n gestion-projets get pods,svc'
             }
         }
+
+        stage('Test de l application') {
+            steps {
+                // Verifie que l'application deployee sur Kubernetes repond (smoke test)
+                sh '''
+                    NODE_IP=$(kubectl get nodes -o jsonpath='{.items[0].status.addresses[0].address}')
+                    echo "Noeud Kubernetes : $NODE_IP"
+                    for i in $(seq 1 12); do
+                        curl -sf -o /dev/null http://$NODE_IP:30089/entreprise/all && break
+                        echo "Backend pas encore pret, nouvel essai dans 5 s..."
+                        sleep 5
+                    done
+                    curl -sf http://$NODE_IP:30089/entreprise/all
+                    echo ""
+                    echo "API CRUD : OK"
+                    curl -sf -o /dev/null http://$NODE_IP:30089/v3/api-docs
+                    echo "Swagger (OpenAPI) : OK"
+                    curl -sf -o /dev/null http://$NODE_IP:30080/
+                    echo "Frontend : OK"
+                    kubectl -n gestion-projets get all
+                '''
+            }
+        }
     }
 
     post {
@@ -120,6 +145,20 @@ pipeline {
         }
         always {
             sh 'docker logout || true'
+            // Notification par e-mail a la fin du pipeline (plugin Email Extension)
+            emailext(
+                to: '$DEFAULT_RECIPIENTS',
+                subject: "Jenkins - ${env.JOB_NAME} #${env.BUILD_NUMBER} : ${currentBuild.currentResult}",
+                mimeType: 'text/html',
+                body: """
+                    <h2>Pipeline ${env.JOB_NAME} - build #${env.BUILD_NUMBER}</h2>
+                    <p><b>Resultat :</b> ${currentBuild.currentResult}</p>
+                    <p><b>Duree :</b> ${currentBuild.durationString.replace(' and counting', '')}</p>
+                    <p><b>Details :</b> <a href="${env.BUILD_URL}">${env.BUILD_URL}</a></p>
+                    <p>Application : http://192.168.33.10:4200 - Swagger : http://192.168.33.10:8089/swagger-ui/index.html</p>
+                """,
+                attachLog: currentBuild.currentResult != 'SUCCESS'
+            )
         }
     }
 }
