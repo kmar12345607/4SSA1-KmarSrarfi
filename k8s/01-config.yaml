@@ -1,0 +1,21 @@
+# ConfigMap : configuration non sensible (URL, noms)
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: app-config
+  namespace: gestion-projets
+data:
+  MYSQL_DATABASE: test_db
+  SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/test_db?createDatabaseIfNotExist=true&allowPublicKeyRetrieval=true&useSSL=false
+  SPRING_DATASOURCE_USERNAME: root
+---
+# Secret : donnees sensibles (stockees en base64 par Kubernetes)
+apiVersion: v1
+kind: Secret
+metadata:
+  name: app-secret
+  namespace: gestion-projets
+type: Opaque
+stringData:
+  MYSQL_ROOT_PASSWORD: root
+  SPRING_DATASOURCE_PASSWORD: root

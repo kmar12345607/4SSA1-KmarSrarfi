@@ -1,0 +1,5 @@
+# Namespace : isole les ressources de l'application dans le cluster
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: gestion-projets

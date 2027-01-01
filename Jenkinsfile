@@ -101,6 +101,16 @@ pipeline {
                 sh 'docker compose ps'
             }
         }
+
+        stage('Deploiement Kubernetes') {
+            steps {
+                sh 'kubectl apply -f k8s/'
+                sh 'kubectl -n gestion-projets rollout restart deployment/backend deployment/frontend'
+                sh 'kubectl -n gestion-projets rollout status deployment/backend --timeout=600s'
+                sh 'kubectl -n gestion-projets rollout status deployment/frontend --timeout=300s'
+                sh 'kubectl -n gestion-projets get pods,svc'
+            }
+        }
     }
 
     post {
