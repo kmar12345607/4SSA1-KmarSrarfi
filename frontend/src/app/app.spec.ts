@@ -1,23 +1,33 @@
 import { TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
+import { provideHttpClient } from '@angular/common/http';
 import { App } from './app';
+import { routes } from './app.routes';
 
 describe('App', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [App],
+      providers: [provideRouter(routes), provideHttpClient()],
     }).compileComponents();
   });
 
-  it('should create the app', () => {
+  it('cree le composant principal', () => {
     const fixture = TestBed.createComponent(App);
-    const app = fixture.componentInstance;
-    expect(app).toBeTruthy();
+    expect(fixture.componentInstance).toBeTruthy();
   });
 
-  it('should render title', async () => {
+  it('affiche la barre de navigation et la zone de contenu', async () => {
     const fixture = TestBed.createComponent(App);
     await fixture.whenStable();
-    const compiled = fixture.nativeElement as HTMLElement;
-    expect(compiled.querySelector('h1')?.textContent).toContain('Hello, frontend');
+    const el = fixture.nativeElement as HTMLElement;
+    expect(el.querySelector('app-navbar')).not.toBeNull();
+    expect(el.querySelector('main.main-content')).not.toBeNull();
+  });
+
+  it('definit une route par page et redirige vers entreprises', () => {
+    expect(routes.find(r => r.path === '')?.redirectTo).toBe('entreprises');
+    expect(routes.map(r => r.path)).toEqual(
+      expect.arrayContaining(['entreprises', 'equipes', 'projets', 'projets-detailles']));
   });
 });

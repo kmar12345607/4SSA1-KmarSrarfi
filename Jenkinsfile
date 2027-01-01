@@ -48,7 +48,26 @@ pipeline {
                 always {
                     junit allowEmptyResults: true, testResults: 'backend/target/surefire-reports/*.xml'
                     // Affiche la couverture JaCoCo dans Jenkins (plugin Coverage)
-                    recordCoverage(tools: [[parser: 'JACOCO', pattern: 'backend/target/site/jacoco/jacoco.xml']])
+                    recordCoverage(id: 'coverage-backend', name: 'Coverage Backend (Spring)',
+                        tools: [[parser: 'JACOCO', pattern: 'backend/target/site/jacoco/jacoco.xml']])
+                }
+            }
+        }
+
+        stage('Tests frontend (Angular)') {
+            steps {
+                // Node n'est pas installe dans la VM : les tests tournent dans un conteneur node
+                sh '''
+                    docker run --rm -u $(id -u):$(id -g) -e HOME=/tmp \
+                        -v "$WORKSPACE/frontend":/app -w /app node:24-alpine \
+                        sh -c "npm ci --no-audit --no-fund && npx ng test --watch=false --coverage"
+                '''
+            }
+            post {
+                always {
+                    junit allowEmptyResults: true, testResults: 'frontend/test-results/junit.xml'
+                    recordCoverage(id: 'coverage-frontend', name: 'Coverage Frontend (Angular)',
+                        tools: [[parser: 'COBERTURA', pattern: 'frontend/coverage/frontend/cobertura-coverage.xml']])
                 }
             }
         }

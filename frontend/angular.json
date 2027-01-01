@@ -65,7 +65,28 @@
           "defaultConfiguration": "development"
         },
         "test": {
-          "builder": "@angular/build:unit-test"
+          "builder": "@angular/build:unit-test",
+          "options": {
+            "coverageReporters": [
+              "text-summary",
+              "cobertura",
+              "html"
+            ],
+            "coverageThresholds": {
+              "lines": 80
+            },
+            "reporters": [
+              [
+                "default"
+              ],
+              [
+                "junit",
+                {
+                  "outputFile": "test-results/junit.xml"
+                }
+              ]
+            ]
+          }
         }
       }
     }
